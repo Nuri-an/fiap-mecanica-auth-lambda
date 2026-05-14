@@ -1,0 +1,82 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy Lambda
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Lambda bundle
+        run: npm run build
+
+      - name: Package Lambda zip
+        run: |
+          cd dist
+          zip -r ../lambda.zip .
+          cd ..
+          ls -la lambda.zip
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.0
+
+      - name: Terraform init
+        run: terraform init
+        working-directory: terraform
+
+      - name: Terraform plan
+        run: terraform plan -out=tfplan
+        working-directory: terraform
+
+      - name: Terraform apply
+        run: terraform apply -auto-approve tfplan
+        working-directory: terraform
+
+      - name: Smoke test (POST /auth/login)
+        run: |
+          FN_NAME=$(cd terraform && terraform output -raw lambda_function_name)
+          aws lambda invoke \
+            --function-name "$FN_NAME" \
+            --cli-binary-format raw-in-base64-out \
+            --payload '{"body":"{\"cpf\":\"00000000000\"}","requestContext":{"requestId":"smoke-test"}}' \
+            response.json
+          cat response.json
+          # 400 invalid_cpf is the expected response for a fake CPF — it proves the function runs end-to-end.
+          grep -q "invalid_cpf\|customer_not_found" response.json
