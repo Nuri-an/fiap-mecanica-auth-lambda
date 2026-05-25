@@ -53,12 +53,18 @@ resource "aws_lambda_function" "auth" {
       JWT_ISSUER             = var.jwt_issuer
       JWT_AUDIENCE           = var.jwt_audience
       JWT_EXPIRES_IN_SECONDS = tostring(var.jwt_expires_in_seconds)
+      METRICS_NAMESPACE      = var.metrics_namespace
     }
+  }
+
+  tracing_config {
+    mode = "Active"
   }
 
   depends_on = [
     aws_iam_role_policy_attachment.lambda_basic_exec,
     aws_iam_role_policy_attachment.lambda_vpc_access,
+    aws_iam_role_policy_attachment.lambda_xray,
     aws_iam_role_policy_attachment.lambda_secrets_read,
     aws_cloudwatch_log_group.lambda,
   ]

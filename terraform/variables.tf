@@ -63,3 +63,15 @@ variable "log_retention_days" {
   type        = number
   default     = 14
 }
+
+variable "metrics_namespace" {
+  description = "CloudWatch metrics namespace for custom EMF metrics"
+  type        = string
+  default     = "FiapMecanica/AuthLambda"
+}
+
+variable "dashboard_name" {
+  description = "CloudWatch dashboard name"
+  type        = string
+  default     = "fiap-mecanica-auth-dashboard"
+}

@@ -86,6 +86,20 @@ Runtime configuration is supplied as Lambda environment variables (set by Terraf
 | `JWT_AUDIENCE` | JWT `aud` claim | `fiap-mecanica-api` |
 | `JWT_EXPIRES_IN_SECONDS` | Access token TTL | `600` |
 | `LOG_LEVEL` | pino log level | `info` |
+| `METRICS_NAMESPACE` | CloudWatch EMF namespace for custom metrics | `FiapMecanica/AuthLambda` |
+
+## Observability
+
+- **Tracing**: AWS X-Ray is enabled for the Lambda via Terraform.
+- **Metrics**: Custom CloudWatch EMF metrics are emitted for auth latency, success/failure, error categories, and DB query latency.
+- **Dashboard**: A CloudWatch dashboard is provisioned via Terraform.
+
+## Documentation
+
+- Component diagram: `docs/architecture/component-diagram.md`
+- Sequence diagram: `docs/architecture/sequence-auth-login.md`
+- ADRs: `docs/adr/0001-observability-stack.md`
+- ER/modeling: `docs/database/er-diagram.md`
 
 ## API contract
 

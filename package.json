@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.658.0",
+    "aws-embedded-metrics": "^4.2.1",
+    "aws-xray-sdk-core": "^3.10.3",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.0",
     "pino": "^9.5.0"

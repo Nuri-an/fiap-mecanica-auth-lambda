@@ -1,5 +1,6 @@
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { getLogger } from '@infrastructure/observability/logger';
+import { captureAwsSdkClient } from '@infrastructure/observability/tracing';
 
 export interface AppSecrets {
   databaseUrl: string;
@@ -14,7 +15,9 @@ let client: SecretsManagerClient | null = null;
 
 function getClient(): SecretsManagerClient {
   if (!client) {
-    client = new SecretsManagerClient({ region: process.env.AWS_REGION ?? 'us-east-1' });
+    client = captureAwsSdkClient(
+      new SecretsManagerClient({ region: process.env.AWS_REGION ?? 'us-east-1' }),
+    );
   }
   return client;
 }
