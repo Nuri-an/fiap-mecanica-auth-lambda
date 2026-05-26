@@ -2,7 +2,7 @@ name: CD
 
 on:
   push:
-    branches: [main]
+    branches: [develop, main]
     tags:
       - "v*"
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
   build-and-deploy:
     name: Build & Deploy Lambda
     runs-on: ubuntu-latest
-    environment: production
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     permissions:
       contents: read
       id-token: write

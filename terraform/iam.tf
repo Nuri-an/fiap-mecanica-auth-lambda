@@ -43,7 +43,7 @@ data "aws_iam_policy_document" "secrets_read" {
       "secretsmanager:DescribeSecret",
     ]
     resources = [
-      data.terraform_remote_state.k8s.outputs.db_secret_arn,
+      data.terraform_remote_state.db.outputs.db_secret_arn,
       data.terraform_remote_state.k8s.outputs.jwt_secret_arn,
     ]
   }

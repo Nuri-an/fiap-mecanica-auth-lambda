@@ -48,7 +48,7 @@ resource "aws_lambda_function" "auth" {
     variables = {
       NODE_ENV               = var.environment
       LOG_LEVEL              = "info"
-      DB_SECRET_ARN          = data.terraform_remote_state.k8s.outputs.db_secret_arn
+      DB_SECRET_ARN          = data.terraform_remote_state.db.outputs.db_secret_arn
       JWT_SECRET_ARN         = data.terraform_remote_state.k8s.outputs.jwt_secret_arn
       JWT_ISSUER             = var.jwt_issuer
       JWT_AUDIENCE           = var.jwt_audience
